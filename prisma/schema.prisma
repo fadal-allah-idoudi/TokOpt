@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Admin {
+  id        String   @id @default(uuid())
+  name      String
+  surname   String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+
+  users    User[]
+  sessions Session[]
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  surname      String
+  email        String   @unique
+  password     String
+  role         String   @default("user")
+  totalPrompts Int      @default(0)
+  tokenQuota   Int      @default(10000)
+  tokensUsed   Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  adminId String?
+  admin   Admin?  @relation(fields: [adminId], references: [id])
+
+  sessions Session[]
+}
+
+model Model {
+  id       String @id @default(uuid())
+  name     String @unique
+  provider String
+  price    Int @default(0)
+  sessions Session[]
+}
+
+model Session {
+  id          String   @id @default(uuid())
+  raw_prompt  String
+  opt_prompt  String
+  language    String   @default("English")
+  time        DateTime @default(now())
+  tokensSaved Int      @default(0)
+
+  modelId String
+  model   Model  @relation(fields: [modelId], references: [id])
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  adminId String?
+  admin   Admin?  @relation(fields: [adminId], references: [id])
+}
