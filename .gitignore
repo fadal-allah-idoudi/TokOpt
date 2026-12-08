@@ -51,4 +51,6 @@ next-env.d.ts
 __pycache__/
 *.pyc
 
-/src/generated/prisma
+/src/generated/prisma/*
+!/src/generated/prisma/client.ts
+
