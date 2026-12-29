@@ -4,9 +4,10 @@ from pydantic import BaseModel
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_ollama import ChatOllama
 from langgraph.graph import START, MessagesState, StateGraph
-
+from dotenv import load_dotenv
+from langchain_groq import ChatGroq
 app = FastAPI()
-
+import os
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -71,14 +72,24 @@ def get_ollama_model():
         pass
     return "qwen2.5:1.5b"
 
-SELECTED_MODEL = get_ollama_model()
+# SELECTED_MODEL = get_ollama_model()
 
-llm = ChatOllama(
-    model=SELECTED_MODEL,
-    base_url="http://localhost:11434",
+# llm = ChatOllama(
+#     model=SELECTED_MODEL,
+#     base_url="http://localhost:11434",
+#     temperature=0.0,
+# )
+
+
+
+
+load_dotenv()
+
+llm = ChatGroq(
+    model="openai/gpt-oss-20b",
     temperature=0.0,
+    api_key=os.getenv("GROQ_API_KEY"),
 )
-
 def llm_node(state: AgentState):
     response = llm.invoke(state["messages"])
     return {"messages": [response]}
